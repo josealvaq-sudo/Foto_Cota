@@ -5,6 +5,8 @@
 ![Perspective Correction](https://img.shields.io/badge/Perspectiva-Homografía%202D-f59e0b?style=for-the-badge)
 ![Export](https://img.shields.io/badge/Exportación-JPG%20con%20Resumen-0f172a?style=for-the-badge)
 
+https://josealvaq-sudo.github.io/Foto_Cota/
+
 Aplicación web móvil de archivo único diseñada para **medir distancias y áreas ($m^2$) directamente sobre fotografías** en teléfonos y tablets Android. Integra nivel de burbuja digital mediante acelerómetro, corrección de perspectiva 2D, lupa de precisión, dictado por voz y exportación en alta resolución lista para guardar en la galería.
 
 ---
