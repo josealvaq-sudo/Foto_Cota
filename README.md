@@ -1,1 +1,66 @@
-📐 FotoCota Android Pro — Medición Fotogramétrica en CampoFotoCota Android Pro es una aplicación web táctil de archivo único diseñada para teléfonos y tablets Android que permite medir distancias y áreas directamente sobre una fotografía, corrigiendo la inclinación del dispositivo mediante acelerómetro y la distorsión de perspectiva mediante calibración 2D.✨ Características Principales🧭 Nivel de Burbuja Digital en Tiempo Real: Utiliza los sensores de orientación del dispositivo para indicar si la cámara está perfectamente paralela a una Pared (Vertical) o a una Mesa / Suelo (Horizontal), iluminándose en verde (¡RECTO!) cuando el error es $\le 2.5^\circ$.📏 Doble Sistema de Calibración:Línea Rápida (2 puntos): Ideal cuando la toma está recta frente al objeto.Rectángulo 2D (Homografía Proyectiva): Ajusta 4 esquinas a un objeto rectangular conocido para corregir automáticamente la perspectiva en tomas diagonales.⬟ Medición de Distancias y Áreas ($m^2$): Traza múltiples cotas lineales estilo CAD o dibuja polígonos cerrados para calcular superficies y perímetros al instante.🔍 Precisión Milimétrica Táctil: Incluye Zoom con dos dedos (hasta 5.0x), Lupa de aumento (2.8x) automática al arrastrar y una Cruceta de Ajuste Fino (1 px) para dedos grandes o uso con guantes.🎙️ Etiquetas con Dictado por Voz: Toca cualquier cota o área para asignarle un nombre escrito o dictado mediante el micrófono (Web Speech API).💾 Exportación con Banda Resumen: Genera una imagen .jpg en alta resolución con todas las cotas numeradas y una franja técnica inferior que detalla cada medida, fecha, hora y ángulo de nivelación.🚀 Cómo Usar la Aplicación (Flujo en 3 Pasos)La interfaz está organizada en una barra superior de 3 pasos secuenciales con botones grandes y lectura de alto contraste:Paso 1️⃣: Cámara y NivelaciónElige el Modo de Nivelación según lo que vas a medir:🧱 Pared (Vertical): Para fachadas, ventanas, puertas, tableros o muros.📐 Mesa / Suelo: Para planos, pisos, cubiertas o piezas sobre superficies horizontales.Observa el Nivel de Burbuja en pantalla: centra el punto en el círculo hasta que el indicador marque ¡RECTO! en color verde.Pulsa 📸 TOMAR FOTO (o selecciona 🖼️ Abrir Foto de Galería si ya tienes una imagen guardada).Paso 2️⃣: Calibración de ReferenciaPara traducir píxeles a medidas reales, marca un objeto de tamaño conocido dentro de la foto:ModoCuándo usarloCómo calibrar📏 Línea (Rápida)Cuando tomaste la foto de frente y nivelada.Arrastra los puntos A y B a los extremos de un objeto patrón (ej. Tarjeta 8.56 cm, Hoja Carta 27.94 cm o 1 Metro) e ingresa su medida.⬜ Rectángulo 2DCuando la foto fue tomada en ángulo o con perspectiva.Arrastra las 4 esquinas (1, 2, 3, 4) sobre un rectángulo real (ej. Hoja Carta, Baldosa 60×60 cm o Puerta 90×210 cm) e indica su ancho y alto real.Usa la Lupa circular superior y la Cruceta (▲ ▼ ◄ ►) para ubicar cada punto píxel por píxel.Pulsa ✓ LISTO, EMPEZAR A MEDIR para pasar al lienzo de acotado.Paso 3️⃣: Medir, Etiquetar y GuardarSelecciona la herramienta:📏 Medir Línea: Toca y arrastra sobre cualquier tramo para trazar una cota numerada (#1, #2, #3...).⬟ Medir Área ($m^2$): Toca cada esquina del perímetro (mínimo 3 puntos) y pulsa ✓ Cerrar Área para obtener la superficie y el perímetro total.Cambia de unidad o color: Alterna instantáneamente entre cm, m y mm, o cambia el color de las cotas para diferenciar elementos.Nombra tus medidas: Toca directamente sobre la etiqueta numérica de cualquier cota en la foto para escribir o dictar por voz (🎙️) qué representa (ej. "Ancho ventana", "Altura tablero").Guarda en Galería: Pulsa 💾 GUARDAR EN GALERÍA. La aplicación descargará el archivo .jpg con su banda de resumen técnico y abrirá el menú de compartir de Android para enviarlo por WhatsApp, correo o Google Fotos.🛠️ Requisitos Técnicos y Despliegue100% Autónomo: Todo el código (HTML, CSS, Canvas, álgebra lineal para homografía y manejo de sensores) reside en un único archivo index.html sin librerías externas.HTTPS Requerido: Para que Android permita el acceso a la cámara trasera, el acelerómetro y el micrófono, aloja el archivo en un entorno seguro como GitHub Pages, Netlify o Vercel.
+# 📐 FotoCota Android Pro
+
+![Android Friendly](https://img.shields.io/badge/Plataforma-Android%20%26%20Tablets-059669?style=for-the-badge&logo=android&logoColor=white)
+![Zero Dependencies](https://img.shields.io/badge/Dependencias-Cero%20(100%25%20HTML5)-2563eb?style=for-the-badge&logo=html5&logoColor=white)
+![Perspective Correction](https://img.shields.io/badge/Perspectiva-Homografía%202D-f59e0b?style=for-the-badge)
+![Export](https://img.shields.io/badge/Exportación-JPG%20con%20Resumen-0f172a?style=for-the-badge)
+
+Aplicación web móvil de archivo único diseñada para **medir distancias y áreas ($m^2$) directamente sobre fotografías** en teléfonos y tablets Android. Integra nivel de burbuja digital mediante acelerómetro, corrección de perspectiva 2D, lupa de precisión, dictado por voz y exportación en alta resolución lista para guardar en la galería.
+
+---
+
+## ✨ Características Principales
+
+* **🧭 Nivel de Burbuja Digital (Acelerómetro):** Mide en tiempo real la inclinación del dispositivo (`0.0°`) con modos **Pared (Vertical)** y **Mesa / Suelo**, cambiando a verde brillante (**¡RECTO!**) cuando la desviación es menor a `2.5°`.
+* **📐 Calibración Lineal o Rectángulo 2D (Homografía):**
+  * **Línea rápida:** Calibra con cualquier objeto conocido (tarjeta, metro, hoja).
+  * **Rectángulo 2D:** Ajusta las 4 esquinas de una superficie rectangular (ej. hoja carta, baldosa o puerta) para corregir automáticamente la distorsión de perspectiva en toda la foto.
+* **📏 Medición de Distancias y Áreas ($m^2$):** Traza múltiples cotas estilo CAD (`#1`, `#2`, `#3`...) o cierra polígonos de 3 o más puntos para calcular superficie y perímetro al instante en `cm`, `m` o `mm`.
+* **🔍 Precisión Táctil en Campo:** Incluye lupa de aumento `2.8x` con mira al arrastrar, zoom con dos dedos (*pinch-to-zoom*) y **cruceta de ajuste fino (`1 px`)** para mover puntos con exactitud usando una sola mano.
+* **🎙️ Etiquetas con Dictado por Voz:** Toca cualquier cota o área para escribir o dictar una nota descriptiva (*Web Speech API* en español).
+* **💾 Exportación con Banda Resumen:** Genera una imagen `.jpg` en alta resolución con todas las cotas dibujadas y una franja técnica inferior que enumera cada medición, fecha, hora e inclinación registrada.
+
+---
+
+## 🚀 Cómo Usar la Aplicación (Flujo en 3 Pasos)
+
+### 1️⃣ Paso 1: Cámara y Nivelación
+1. Elige el modo de captura según la superficie a medir:
+   * **🧱 Pared (Vertical):** Para fachadas, tableros, puertas o muros.
+   * **📐 Mesa / Suelo:** Para planos horizontales o pisos.
+2. Alinea la burbuja en el centro hasta que el indicador se ponga en verde (**¡RECTO!**) y presiona **📸 TOMAR FOTO** (o importa una imagen existente con **🖼️ Abrir Foto de Galería**).
+
+---
+
+### 2️⃣ Paso 2: Referencia y Calibración
+Define una medida conocida dentro de la fotografía para establecer la escala real:
+
+| Modo | Cuándo usarlo | Presets incluidos |
+| :--- | :--- | :--- |
+| **📏 Línea (Rápida)** | Cuando tomaste la foto de frente y tienes un objeto recto de referencia. | Tarjeta (`8.56 cm`), Hoja Carta (`27.94 cm`), `1 Metro` |
+| **⬜ Rectángulo 2D** | Cuando la foto tiene ángulo o perspectiva lateral y necesitas corregir la deformación. | Hoja Carta (`21.6×27.9 cm`), Baldosa (`60×60 cm`), Puerta (`90×210 cm`) |
+
+> 💡 **Tip de precisión:** Mientras arrastras un punto amarillo, observa la **lupa circular** en la esquina superior izquierda o usa la **cruceta (`▲ ▼ ◄ ►`)** inferior derecha para mover el nodo **1 píxel por toque**.
+
+Al terminar, presiona **✓ LISTO, EMPEZAR A MEDIR**.
+
+---
+
+### 3️⃣ Paso 3: Medir y Guardar en Galería
+1. **Elige la herramienta:**
+   * **📏 Medir Línea:** Toca y arrastra sobre la foto para crear cada cota.
+   * **⬟ Medir Área (m²):** Toca cada vértice del perímetro (mínimo 3 puntos) y pulsa **✓ Cerrar Área**.
+2. **Personaliza y etiqueta:**
+   * Cambia la unidad visible entre **`cm`**, **`m`** y **`mm`** en cualquier momento.
+   * Selecciona entre 4 colores de alto contraste (`Azul`, `Amarillo`, `Verde`, `Rojo`).
+   * **Toca el número de cualquier cota (`#1`, `#2`...)** en la foto para escribir o dictar con el micrófono **🎙️** qué representa esa medida.
+3. **Exporta:** Pulsa **💾 GUARDAR EN GALERÍA** para descargar el archivo `.jpg` con su tabla resumen al pie o compartirlo directamente por WhatsApp / correo.
+
+---
+
+## 🛠️ Requisitos y Despliegue
+
+La aplicación está construida en un **único archivo `index.html` sin dependencias externas**:
+
+1. Sube `index.html` a **GitHub Pages**, Netlify, Vercel o cualquier servidor web.
+2. Ábrelo mediante **HTTPS** (requisito de Android/Chrome para habilitar la cámara trasera, el acelerómetro y el micrófono).
