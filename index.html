@@ -156,122 +156,7 @@
     }
 
     /* ===================================================================== */
-    /* OVERLAY DE NIVEL DE BURBUJA GIGANTE (EN CÁMARA)                       */
-    /* ===================================================================== */
-    .level-hud {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px;
-    }
-
-    .level-readout {
-      background: rgba(15, 23, 42, 0.85);
-      border: 3px solid var(--warn);
-      border-radius: 20px;
-      padding: 10px 22px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-      transition: all 0.15s;
-    }
-
-    .level-readout.is-level {
-      border-color: var(--ok);
-      background: rgba(6, 78, 59, 0.9);
-    }
-
-    .level-deg {
-      font-size: 2.3rem;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-      line-height: 1;
-    }
-
-    .level-status {
-      font-size: 1.05rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #fde68a;
-    }
-
-    .level-readout.is-level .level-status {
-      color: #6ee7b7;
-    }
-
-    .bubble-ring {
-      width: 156px;
-      height: 156px;
-      border-radius: 50%;
-      border: 4px solid rgba(255, 255, 255, 0.45);
-      background: rgba(15, 23, 42, 0.25);
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
-    }
-
-    .bubble-ring::before,
-    .bubble-ring::after {
-      content: "";
-      position: absolute;
-      background: rgba(255, 255, 255, 0.35);
-    }
-    .bubble-ring::before { width: 100%; height: 2px; }
-    .bubble-ring::after { height: 100%; width: 2px; }
-
-    .bubble-target {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: 3px dashed rgba(255, 255, 255, 0.7);
-      position: absolute;
-    }
-
-    .bubble-dot {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: var(--warn);
-      border: 3px solid #ffffff;
-      box-shadow: 0 0 14px rgba(245, 158, 11, 0.9);
-      transform: translate(0px, 0px);
-      transition: transform 0.08s linear, background-color 0.15s;
-      z-index: 2;
-    }
-
-    .bubble-ring.is-level {
-      border-color: var(--ok);
-    }
-
-    .bubble-ring.is-level .bubble-dot {
-      background: var(--ok);
-      box-shadow: 0 0 18px rgba(16, 185, 129, 1);
-    }
-
-    .sensor-banner {
-      pointer-events: auto;
-      background: rgba(15, 23, 42, 0.92);
-      border: 2px solid var(--warn);
-      border-radius: 14px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      text-align: center;
-      max-width: 340px;
-    }
-
-    /* ===================================================================== */
-    /* CONTROLES FLOTANTES SOBRE EL LIENZO (LUPA, ZOOM, CRUCETA 1PX)         */
+    /* CONTROLES FLOTANTES SOBRE EL LIENZO (LUPA Y ZOOM)                     */
     /* ===================================================================== */
     #loupeCanvas {
       position: absolute;
@@ -304,54 +189,6 @@
       display: flex;
       align-items: center;
       gap: 6px;
-    }
-
-    /* Cruceta de ajuste fino (1 px) */
-    .nudge-pad {
-      position: absolute;
-      bottom: 12px;
-      right: 12px;
-      display: grid;
-      grid-template-columns: repeat(3, 44px);
-      grid-template-rows: repeat(3, 44px);
-      gap: 4px;
-      z-index: 14;
-      background: rgba(15, 23, 42, 0.75);
-      padding: 6px;
-      border-radius: 16px;
-      border: 1.5px solid rgba(148, 163, 184, 0.35);
-    }
-
-    .nudge-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 11px;
-      border: 1.5px solid var(--border);
-      background: var(--surface-2);
-      color: #ffffff;
-      font-size: 1.15rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .nudge-btn:active {
-      background: var(--primary);
-      transform: scale(0.94);
-    }
-
-    .nudge-center {
-      font-size: 0.68rem;
-      font-weight: 900;
-      color: #93c5fd;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      line-height: 1.05;
     }
 
     /* ===================================================================== */
@@ -767,59 +604,16 @@
         <canvas id="mainCanvas" class="hidden"></canvas>
         <canvas id="loupeCanvas" width="236" height="236"></canvas>
 
-        <!-- HUD DEL ACELERÓMETRO (SOLO EN PASO 1) -->
-        <div class="level-hud" id="levelHud">
-          <div class="level-readout" id="levelReadout">
-            <div class="level-deg" id="levelDegText">0.0°</div>
-            <div class="level-status" id="levelStatusText">BUSCANDO...</div>
-          </div>
-
-          <div class="bubble-ring" id="bubbleRing">
-            <div class="bubble-target"></div>
-            <div class="bubble-dot" id="bubbleDot"></div>
-          </div>
-
-          <div class="sensor-banner hidden" id="sensorBanner">
-            <div style="margin-bottom:6px;">Activa el sensor de inclinación para nivelar</div>
-            <button type="button" class="btn-secondary" id="btnEnableSensor" style="width:100%;min-height:42px;border-color:#f59e0b;">
-              Activar Nivel
-            </button>
-          </div>
-        </div>
-
         <!-- BOTÓN RESTABLECER ZOOM -->
         <button type="button" class="zoom-badge hidden" id="btnResetZoom" title="Restablecer acercamiento">
           🔍 <span id="zoomLabel">1.0x</span>
         </button>
-
-        <!-- CRUCETA DE AJUSTE FINO 1 PX -->
-        <div class="nudge-pad hidden" id="nudgePad">
-          <div></div>
-          <button type="button" class="nudge-btn" data-dx="0" data-dy="-1" aria-label="Arriba">▲</button>
-          <div></div>
-          <button type="button" class="nudge-btn" data-dx="-1" data-dy="0" aria-label="Izquierda">◄</button>
-          <div class="nudge-center">AJUSTE<br>FINO</div>
-          <button type="button" class="nudge-btn" data-dx="1" data-dy="0" aria-label="Derecha">►</button>
-          <div></div>
-          <button type="button" class="nudge-btn" data-dx="0" data-dy="1" aria-label="Abajo">▼</button>
-          <div></div>
-        </div>
       </div>
 
       <!-- PANEL DE CONTROLES POR PASO -->
       <aside class="controls-panel">
-        <!-- CONTROLES PASO 1: CÁMARA Y NIVEL -->
+        <!-- CONTROLES PASO 1: CÁMARA -->
         <div class="panel-section" id="panelStep1">
-          <p class="big-label">Modo de Nivelación</p>
-          <div class="toggle-2">
-            <button type="button" class="toggle-opt active" id="modeWallBtn">
-              🧱 Pared (Vertical)
-            </button>
-            <button type="button" class="toggle-opt" id="modeFlatBtn">
-              📐 Mesa / Suelo
-            </button>
-          </div>
-
           <button type="button" class="btn-giant btn-primary" id="btnCapture">
             📸 TOMAR FOTO
           </button>
@@ -972,10 +766,6 @@
     /* ===================================================================== */
     const state = {
       step: 1, // 1: Cámara | 2: Referencia | 3: Medir
-      levelMode: 'wall', // 'wall' | 'flat'
-      tiltDeg: 0,
-      isLevelOk: false,
-      capturedTiltText: 'N/D',
 
       img: null,
       imgW: 0,
@@ -997,7 +787,7 @@
         { x: 0.3, y: 0.5 },
         { x: 0.7, y: 0.5 }
       ],
-      // Orden rectángulo: TL, TR, BR, BL (en coordenadas normalizadas 0..1)
+      // Orden rectángulo: TL, TR, BR, BL
       calRect: [
         { x: 0.3, y: 0.3 },
         { x: 0.7, y: 0.3 },
@@ -1016,10 +806,9 @@
 
       // Interacción táctil
       dragging: null, // { kind: 'calLine'|'calRect'|'itemPt', itemIdx, ptIdx }
-      selectedTarget: null, // Último nodo tocado para ajuste fino 1px
+      selectedTarget: null,
       editingLabelIdx: null,
-      pinchStart: null,
-      panStart: null
+      pinchStart: null
     };
 
     const videoEl = document.getElementById('cameraVideo');
@@ -1040,7 +829,7 @@
     }
 
     /* ===================================================================== */
-    /* CÁMARA Y ACELERÓMETRO (NIVEL DE BURBUJA)                              */
+    /* CÁMARA                                                                */
     /* ===================================================================== */
     async function startCamera() {
       try {
@@ -1068,93 +857,13 @@
       }
     }
 
-    function handleDeviceOrientation(e) {
-      if (e.beta === null || e.gamma === null) return;
-      document.getElementById('sensorBanner').classList.add('hidden');
-
-      let dx = 0;
-      let dy = 0;
-      let totalDeg = 0;
-
-      if (state.levelMode === 'wall') {
-        // Teléfono vertical apuntando a pared: beta ~ 90°, gamma ~ 0°
-        const pitchErr = e.beta - 90;
-        const rollErr = e.gamma;
-        totalDeg = Math.hypot(pitchErr, rollErr);
-        dx = Math.max(-45, Math.min(45, rollErr * 2.2));
-        dy = Math.max(-45, Math.min(45, pitchErr * 2.2));
-      } else {
-        // Teléfono horizontal apuntando al suelo/mesa: beta ~ 0°, gamma ~ 0°
-        totalDeg = Math.hypot(e.beta, e.gamma);
-        dx = Math.max(-45, Math.min(45, e.gamma * 2.2));
-        dy = Math.max(-45, Math.min(45, e.beta * 2.2));
-      }
-
-      state.tiltDeg = totalDeg;
-      state.isLevelOk = totalDeg <= 2.5;
-
-      const degEl = document.getElementById('levelDegText');
-      const statusEl = document.getElementById('levelStatusText');
-      const readoutEl = document.getElementById('levelReadout');
-      const ringEl = document.getElementById('bubbleRing');
-      const dotEl = document.getElementById('bubbleDot');
-
-      degEl.textContent = `${totalDeg.toFixed(1)}°`;
-      dotEl.style.transform = `translate(${dx}px, ${dy}px)`;
-
-      if (state.isLevelOk) {
-        readoutEl.classList.add('is-level');
-        ringEl.classList.add('is-level');
-        statusEl.textContent = '¡RECTO!';
-      } else {
-        readoutEl.classList.remove('is-level');
-        ringEl.classList.remove('is-level');
-        statusEl.textContent = 'INCLINADO';
-      }
-    }
-
-    function initOrientationSensor() {
-      if (typeof DeviceOrientationEvent !== 'undefined' &&
-          typeof DeviceOrientationEvent.requestPermission === 'function') {
-        document.getElementById('sensorBanner').classList.remove('hidden');
-      } else if ('ondeviceorientation' in window) {
-        window.addEventListener('deviceorientation', handleDeviceOrientation);
-      }
-    }
-
-    document.getElementById('btnEnableSensor').addEventListener('click', async () => {
-      try {
-        const res = await DeviceOrientationEvent.requestPermission();
-        if (res === 'granted') {
-          window.addEventListener('deviceorientation', handleDeviceOrientation);
-          document.getElementById('sensorBanner').classList.add('hidden');
-          showToast('Nivel activado');
-        }
-      } catch (err) {
-        showToast('No se pudo activar el sensor');
-      }
-    });
-
-    document.getElementById('modeWallBtn').addEventListener('click', () => {
-      state.levelMode = 'wall';
-      document.getElementById('modeWallBtn').classList.add('active');
-      document.getElementById('modeFlatBtn').classList.remove('active');
-    });
-
-    document.getElementById('modeFlatBtn').addEventListener('click', () => {
-      state.levelMode = 'flat';
-      document.getElementById('modeFlatBtn').classList.add('active');
-      document.getElementById('modeWallBtn').classList.remove('active');
-    });
-
     /* ===================================================================== */
     /* CAPTURA DE FOTO O IMPORTACIÓN DESDE GALERÍA                           */
     /* ===================================================================== */
-    function loadCapturedImage(imgObj, tiltLabel) {
+    function loadCapturedImage(imgObj) {
       state.img = imgObj;
       state.imgW = imgObj.width;
       state.imgH = imgObj.height;
-      state.capturedTiltText = tiltLabel;
       state.items = [];
       state.draftPoly = [];
       state.selectedTarget = null;
@@ -1188,10 +897,7 @@
       off.height = videoEl.videoHeight;
       off.getContext('2d').drawImage(videoEl, 0, 0);
       const img = new Image();
-      img.onload = () => {
-        const tiltInfo = `${state.tiltDeg.toFixed(1)}° (${state.isLevelOk ? 'Recto' : 'Inclinado'})`;
-        loadCapturedImage(img, tiltInfo);
-      };
+      img.onload = () => loadCapturedImage(img);
       img.src = off.toDataURL('image/jpeg', 0.92);
     });
 
@@ -1203,7 +909,6 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          // Limitar a 2048px máx para fluidez en tablets/teléfonos Android
           const maxDim = 2048;
           const sc = Math.min(1, maxDim / Math.max(img.width, img.height));
           const off = document.createElement('canvas');
@@ -1211,7 +916,7 @@
           off.height = Math.round(img.height * sc);
           off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
           const clean = new Image();
-          clean.onload = () => loadCapturedImage(clean, 'Foto importada');
+          clean.onload = () => loadCapturedImage(clean);
           clean.src = off.toDataURL('image/jpeg', 0.92);
         };
         img.src = ev.target.result;
@@ -1240,10 +945,8 @@
 
       const isCam = stepNum === 1;
       videoEl.classList.toggle('hidden', !isCam);
-      document.getElementById('levelHud').classList.toggle('hidden', !isCam);
       canvas.classList.toggle('hidden', isCam);
       document.getElementById('btnResetZoom').classList.toggle('hidden', isCam);
-      document.getElementById('nudgePad').classList.toggle('hidden', isCam);
 
       if (isCam) {
         startCamera();
@@ -1288,7 +991,6 @@
       return x;
     }
 
-    // Calcula matriz 3x3 H que proyecta puntos imagen (px) -> plano real (cm)
     function computeHomography(srcPts, dstPts) {
       const A = [];
       const b = [];
@@ -1544,7 +1246,7 @@
     }
 
     /* ===================================================================== */
-    /* COORDENADAS DE VISTA, ZOOM 2 DEDOS Y CRUCETA 1PX                       */
+    /* COORDENADAS DE VISTA Y ZOOM CON 2 DEDOS                               */
     /* ===================================================================== */
     function resizeCanvas() {
       const rect = viewportEl.getBoundingClientRect();
@@ -1596,33 +1298,6 @@
         canvasY: cy
       };
     }
-
-    // Cruceta de ajuste fino (1 px)
-    document.querySelectorAll('.nudge-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const dx = Number(btn.dataset.dx);
-        const dy = Number(btn.dataset.dy);
-        const t = state.selectedTarget;
-        if (!t) {
-          showToast('Toca primero un punto para ajustarlo');
-          return;
-        }
-        let pt = null;
-        if (t.kind === 'calLine') pt = state.calLine[t.ptIdx];
-        else if (t.kind === 'calRect') pt = state.calRect[t.ptIdx];
-        else if (t.kind === 'itemPt' && state.items[t.itemIdx]) pt = state.items[t.itemIdx].pts[t.ptIdx];
-
-        if (pt) {
-          pt.x = Math.max(0, Math.min(state.imgW, pt.x + dx));
-          pt.y = Math.max(0, Math.min(state.imgH, pt.y + dy));
-          if (state.step === 3) {
-            computeCalibration();
-            updateHeroDisplay();
-          }
-          renderCanvas();
-        }
-      });
-    });
 
     /* ===================================================================== */
     /* INTERACCIÓN TÁCTIL SOBRE CANVAS (ARRASTRE, PINCH-ZOOM, ETIQUETAS)     */
@@ -1697,7 +1372,6 @@
         0, 0, w, h
       );
 
-      // Mira de precisión en el centro de la lupa
       loupeCtx.strokeStyle = '#ef4444';
       loupeCtx.lineWidth = 3;
       loupeCtx.beginPath();
@@ -1769,7 +1443,6 @@
 
     function onPointerEnd() {
       if (state.dragging) {
-        // Eliminar líneas accidentales de 0px
         if (state.dragging.kind === 'itemPt') {
           const it = state.items[state.dragging.itemIdx];
           if (it && it.type === 'line' && Math.hypot(it.pts[1].x - it.pts[0].x, it.pts[1].y - it.pts[0].y) < 6) {
@@ -1832,7 +1505,6 @@
       if (e.touches.length === 0) onPointerEnd();
     }, { passive: false });
 
-    // Eventos Mouse (para pruebas en PC/tablet con ratón)
     canvas.addEventListener('mousedown', (e) => onPointerStart(e.clientX, e.clientY));
     window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
     window.addEventListener('mouseup', () => onPointerEnd());
@@ -1867,7 +1539,6 @@
       labelModal.classList.remove('open');
     });
 
-    // Dictado por voz nativo en español
     (function setupVoice() {
       const btn = document.getElementById('btnMicLabel');
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2018,7 +1689,6 @@
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(p2.x, p2.y);
-            // Remates CAD perpendiculares
             ctx.moveTo(p1.x + Math.cos(perp) * tick, p1.y + Math.sin(perp) * tick);
             ctx.lineTo(p1.x - Math.cos(perp) * tick, p1.y - Math.sin(perp) * tick);
             ctx.moveTo(p2.x + Math.cos(perp) * tick, p2.y + Math.sin(perp) * tick);
@@ -2190,7 +1860,7 @@
       octx.textAlign = 'left';
       octx.textBaseline = 'top';
       octx.fillText(
-        `FOTOCOTA PRO  •  ${nowStr}  •  Nivel: ${state.capturedTiltText}`,
+        `FOTOCOTA PRO  •  ${nowStr}`,
         pad,
         state.imgH + pad
       );
@@ -2206,7 +1876,6 @@
       out.toBlob(async (blob) => {
         if (!blob) return;
 
-        // Descarga automática a la carpeta Descargas/Galería de Android
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -2215,7 +1884,6 @@
         URL.revokeObjectURL(url);
         showToast('Imagen guardada en Descargas / Galería');
 
-        // Si el navegador soporta compartir archivos, ofrecer envío rápido
         const file = new File([blob], filename, { type: 'image/jpeg' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
@@ -2228,8 +1896,7 @@
       }, 'image/jpeg', 0.92);
     });
 
-    // Arrancar cámara y nivel al cargar
-    initOrientationSensor();
+    // Arrancar cámara al cargar
     startCamera();
   </script>
 </body>
