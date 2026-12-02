@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>FotoCota Android Pro</title>
+
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --ok: #10b981;
+      --ok-dark: #064e3b;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    /* ===================================================================== */
+    /* BARRA SUPERIOR DE 3 PASOS GRANDES                                     */
+    /* ===================================================================== */
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .step-btn {
+      min-height: 50px;
+      border-radius: 13px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+      padding: 4px 6px;
+    }
+
+    .step-btn .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .step-btn.active {
+      background: var(--primary);
+      border-color: #93c5fd;
+      color: #ffffff;
+    }
+
+    .step-btn.active .step-num {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .step-btn.done {
+      border-color: var(--ok);
+      color: #a7f3d0;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ===================================================================== */
+    /* ÁREA PRINCIPAL (CÁMARA O LIENZO + PANEL DE CONTROLES)                 */
+    /* ===================================================================== */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    @media (min-width: 820px) {
+      .workspace {
+        flex-direction: row;
+      }
+    }
+
+    .viewport {
+      flex: 1;
+      position: relative;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 0;
+      touch-action: none;
+    }
+
+    #cameraVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #mainCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* ===================================================================== */
+    /* OVERLAY DE NIVEL DE BURBUJA GIGANTE (EN CÁMARA)                       */
+    /* ===================================================================== */
+    .level-hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+    }
+
+    .level-readout {
+      background: rgba(15, 23, 42, 0.85);
+      border: 3px solid var(--warn);
+      border-radius: 20px;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      transition: all 0.15s;
+    }
+
+    .level-readout.is-level {
+      border-color: var(--ok);
+      background: rgba(6, 78, 59, 0.9);
+    }
+
+    .level-deg {
+      font-size: 2.3rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .level-status {
+      font-size: 1.05rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #fde68a;
+    }
+
+    .level-readout.is-level .level-status {
+      color: #6ee7b7;
+    }
+
+    .bubble-ring {
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.45);
+      background: rgba(15, 23, 42, 0.25);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .bubble-ring::before,
+    .bubble-ring::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .bubble-ring::before { width: 100%; height: 2px; }
+    .bubble-ring::after { height: 100%; width: 2px; }
+
+    .bubble-target {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px dashed rgba(255, 255, 255, 0.7);
+      position: absolute;
+    }
+
+    .bubble-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--warn);
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.9);
+      transform: translate(0px, 0px);
+      transition: transform 0.08s linear, background-color 0.15s;
+      z-index: 2;
+    }
+
+    .bubble-ring.is-level {
+      border-color: var(--ok);
+    }
+
+    .bubble-ring.is-level .bubble-dot {
+      background: var(--ok);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 1);
+    }
+
+    .sensor-banner {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid var(--warn);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+      max-width: 340px;
+    }
+
+    /* ===================================================================== */
+    /* CONTROLES FLOTANTES SOBRE EL LIENZO (LUPA, ZOOM, CRUCETA 1PX)         */
+    /* ===================================================================== */
+    #loupeCanvas {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      border: 4px solid #38bdf8;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+      background: #000000;
+      pointer-events: none;
+      display: none;
+      z-index: 15;
+    }
+
+    .zoom-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid var(--border);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      cursor: pointer;
+      z-index: 14;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Cruceta de ajuste fino (1 px) */
+    .nudge-pad {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(3, 44px);
+      gap: 4px;
+      z-index: 14;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .nudge-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .nudge-btn:active {
+      background: var(--primary);
+      transform: scale(0.94);
+    }
+
+    .nudge-center {
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.05;
+    }
+
+    /* ===================================================================== */
+    /* PANEL DE CONTROLES (INFERIOR EN MÓVIL / DERECHO EN TABLET)            */
+    /* ===================================================================== */
+    .controls-panel {
+      background: var(--surface);
+      border-top: 2px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+      max-height: 46dvh;
+      overflow-y: auto;
+    }
+
+    @media (min-width: 820px) {
+      .controls-panel {
+        width: 390px;
+        max-height: none;
+        border-top: none;
+        border-left: 2px solid var(--border);
+        padding: 16px;
+        justify-content: space-between;
+      }
+    }
+
+    .panel-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .big-label {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 0;
+    }
+
+    .toggle-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toggle-opt {
+      min-height: 48px;
+      border-radius: 13px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: #cbd5e1;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 8px;
+    }
+
+    .toggle-opt.active {
+      background: #1e3a8a;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .btn-giant {
+      min-height: 58px;
+      border-radius: 15px;
+      border: none;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 10px 14px;
+      transition: transform 0.1s;
+    }
+
+    .btn-giant:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #042f2e;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      color: #ffffff;
+      min-height: 50px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      border-radius: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+    }
+
+    .btn-danger-soft {
+      background: #3f1d1d;
+      border: 2px solid #7f1d1d;
+      color: #fecaca;
+    }
+
+    /* Entradas numéricas grandes */
+    .ref-input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ref-input-row.single {
+      grid-template-columns: 1fr 104px;
+    }
+
+    .big-input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .big-input-wrap span {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+
+    .big-input, .big-select {
+      height: 56px;
+      border-radius: 13px;
+      border: 2.5px solid #60a5fa;
+      background: #090d16;
+      color: #ffffff;
+      font-size: 1.5rem;
+      font-weight: 900;
+      text-align: center;
+      padding: 0 10px;
+      width: 100%;
+      user-select: text;
+    }
+
+    .big-select {
+      font-size: 1.15rem;
+      border-color: var(--border);
+    }
+
+    .presets-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .preset-chip {
+      min-height: 44px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 4px 6px;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .preset-chip:active {
+      background: var(--primary);
+      border-color: #93c5fd;
+    }
+
+    /* Tarjeta de medida actual gigante */
+    .measure-hero {
+      background: #090d16;
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .measure-hero-val {
+      font-size: 2.15rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #38bdf8;
+      line-height: 1.05;
+    }
+
+    .measure-hero-sub {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .unit-pills {
+      display: flex;
+      gap: 5px;
+    }
+
+    .unit-pill {
+      min-width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: #cbd5e1;
+      font-size: 0.94rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .unit-pill.active {
+      background: var(--primary);
+      border-color: #93c5fd;
+      color: #ffffff;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .color-dots {
+      display: flex;
+      gap: 10px;
+    }
+
+    .c-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+    }
+
+    .c-dot.active {
+      border-color: #ffffff;
+      transform: scale(1.12);
+      box-shadow: 0 0 0 3px #0f172a, 0 0 0 5px #38bdf8;
+    }
+
+    .hint-box {
+      background: rgba(30, 58, 138, 0.35);
+      border: 1.5px solid #3b82f6;
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #dbeafe;
+      text-align: center;
+    }
+
+    /* ===================================================================== */
+    /* MODAL PARA ETIQUETAR COTA / ÁREA CON DICTADO POR VOZ                  */
+    /* ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-card h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .voice-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input-lg {
+      flex: 1;
+      height: 54px;
+      border-radius: 13px;
+      border: 2px solid var(--border);
+      background: #090d16;
+      color: #ffffff;
+      font-size: 1.08rem;
+      font-weight: 700;
+      padding: 0 14px;
+      user-select: text;
+    }
+
+    .btn-mic {
+      width: 54px;
+      height: 54px;
+      border-radius: 13px;
+      border: 2px solid #38bdf8;
+      background: var(--surface-2);
+      color: #38bdf8;
+      font-size: 1.4rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-mic.listening {
+      background: var(--danger);
+      border-color: #fecaca;
+      color: #ffffff;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 200;
+      white-space: nowrap;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- BARRA SUPERIOR DE 3 PASOS -->
+    <nav class="steps-bar">
+      <button type="button" class="step-btn active" id="navStep1">
+        <span class="step-num">1</span>
+        <span>Cámara</span>
+      </button>
+      <button type="button" class="step-btn" id="navStep2" disabled>
+        <span class="step-num">2</span>
+        <span>Referencia</span>
+      </button>
+      <button type="button" class="step-btn" id="navStep3" disabled>
+        <span class="step-num">3</span>
+        <span>Medir</span>
+      </button>
+    </nav>
+
+    <div class="workspace">
+      <!-- VISOR PRINCIPAL -->
+      <div class="viewport" id="viewport">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <canvas id="mainCanvas" class="hidden"></canvas>
+        <canvas id="loupeCanvas" width="236" height="236"></canvas>
+
+        <!-- HUD DEL ACELERÓMETRO (SOLO EN PASO 1) -->
+        <div class="level-hud" id="levelHud">
+          <div class="level-readout" id="levelReadout">
+            <div class="level-deg" id="levelDegText">0.0°</div>
+            <div class="level-status" id="levelStatusText">BUSCANDO...</div>
+          </div>
+
+          <div class="bubble-ring" id="bubbleRing">
+            <div class="bubble-target"></div>
+            <div class="bubble-dot" id="bubbleDot"></div>
+          </div>
+
+          <div class="sensor-banner hidden" id="sensorBanner">
+            <div style="margin-bottom:6px;">Activa el sensor de inclinación para nivelar</div>
+            <button type="button" class="btn-secondary" id="btnEnableSensor" style="width:100%;min-height:42px;border-color:#f59e0b;">
+              Activar Nivel
+            </button>
+          </div>
+        </div>
+
+        <!-- BOTÓN RESTABLECER ZOOM -->
+        <button type="button" class="zoom-badge hidden" id="btnResetZoom" title="Restablecer acercamiento">
+          🔍 <span id="zoomLabel">1.0x</span>
+        </button>
+
+        <!-- CRUCETA DE AJUSTE FINO 1 PX -->
+        <div class="nudge-pad hidden" id="nudgePad">
+          <div></div>
+          <button type="button" class="nudge-btn" data-dx="0" data-dy="-1" aria-label="Arriba">▲</button>
+          <div></div>
+          <button type="button" class="nudge-btn" data-dx="-1" data-dy="0" aria-label="Izquierda">◄</button>
+          <div class="nudge-center">AJUSTE<br>FINO</div>
+          <button type="button" class="nudge-btn" data-dx="1" data-dy="0" aria-label="Derecha">►</button>
+          <div></div>
+          <button type="button" class="nudge-btn" data-dx="0" data-dy="1" aria-label="Abajo">▼</button>
+          <div></div>
+        </div>
+      </div>
+
+      <!-- PANEL DE CONTROLES POR PASO -->
+      <aside class="controls-panel">
+        <!-- CONTROLES PASO 1: CÁMARA Y NIVEL -->
+        <div class="panel-section" id="panelStep1">
+          <p class="big-label">Modo de Nivelación</p>
+          <div class="toggle-2">
+            <button type="button" class="toggle-opt active" id="modeWallBtn">
+              🧱 Pared (Vertical)
+            </button>
+            <button type="button" class="toggle-opt" id="modeFlatBtn">
+              📐 Mesa / Suelo
+            </button>
+          </div>
+
+          <button type="button" class="btn-giant btn-primary" id="btnCapture">
+            📸 TOMAR FOTO
+          </button>
+
+          <label for="fileFallbackInput" class="btn-secondary" style="cursor:pointer;">
+            🖼️ Abrir Foto de Galería
+          </label>
+          <input type="file" id="fileFallbackInput" accept="image/*" class="hidden" />
+        </div>
+
+        <!-- CONTROLES PASO 2: CALIBRACIÓN (LÍNEA O RECTÁNGULO 2D) -->
+        <div class="panel-section hidden" id="panelStep2">
+          <p class="big-label">1. Tipo de Referencia</p>
+          <div class="toggle-2">
+            <button type="button" class="toggle-opt active" id="calTypeLineBtn">
+              📏 Línea (Rápida)
+            </button>
+            <button type="button" class="toggle-opt" id="calTypeRectBtn">
+              ⬜ Rectángulo 2D
+            </button>
+          </div>
+
+          <div class="hint-box" id="calHintText">
+            Arrastra los 2 puntos amarillos sobre un objeto conocido
+          </div>
+
+          <!-- Inputs para Línea -->
+          <div class="ref-input-row single" id="calLineInputs">
+            <div class="big-input-wrap">
+              <span>MEDIDA REAL</span>
+              <input type="number" inputmode="decimal" step="any" class="big-input" id="refLenInput" value="8.56" />
+            </div>
+            <div class="big-input-wrap">
+              <span>UNIDAD</span>
+              <select class="big-select" id="refUnitSelect">
+                <option value="cm" selected>cm</option>
+                <option value="m">m</option>
+                <option value="mm">mm</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Inputs para Rectángulo 2D (Perspectiva) -->
+          <div class="ref-input-row hidden" id="calRectInputs">
+            <div class="big-input-wrap">
+              <span>ANCHO REAL (cm)</span>
+              <input type="number" inputmode="decimal" step="any" class="big-input" id="refRectWInput" value="21.59" />
+            </div>
+            <div class="big-input-wrap">
+              <span>ALTO REAL (cm)</span>
+              <input type="number" inputmode="decimal" step="any" class="big-input" id="refRectHInput" value="27.94" />
+            </div>
+          </div>
+
+          <!-- Presets rápidos -->
+          <div class="presets-row" id="linePresets">
+            <button type="button" class="preset-chip" data-len="8.56" data-unit="cm">Tarjeta<br>8.56 cm</button>
+            <button type="button" class="preset-chip" data-len="27.94" data-unit="cm">Hoja Carta<br>27.94 cm</button>
+            <button type="button" class="preset-chip" data-len="100" data-unit="cm">1 Metro<br>100 cm</button>
+          </div>
+
+          <div class="presets-row hidden" id="rectPresets">
+            <button type="button" class="preset-chip" data-w="21.59" data-h="27.94">Hoja Carta<br>21.6×27.9</button>
+            <button type="button" class="preset-chip" data-w="60" data-h="60">Baldosa<br>60×60 cm</button>
+            <button type="button" class="preset-chip" data-w="90" data-h="210">Puerta<br>90×210 cm</button>
+          </div>
+
+          <button type="button" class="btn-giant btn-success" id="btnConfirmCal">
+            ✓ LISTO, EMPEZAR A MEDIR
+          </button>
+        </div>
+
+        <!-- CONTROLES PASO 3: MEDIR LÍNEA O ÁREA Y GUARDAR -->
+        <div class="panel-section hidden" id="panelStep3">
+          <div class="toggle-2">
+            <button type="button" class="toggle-opt active" id="toolLineBtn">
+              📏 Medir Línea
+            </button>
+            <button type="button" class="toggle-opt" id="toolAreaBtn">
+              ⬟ Medir Área (m²)
+            </button>
+          </div>
+
+          <div class="measure-hero">
+            <div>
+              <div class="measure-hero-val" id="heroValueText">0.0 cm</div>
+              <div class="measure-hero-sub" id="heroSubText">Toca y arrastra en la foto</div>
+            </div>
+            <div class="unit-pills" id="displayUnitPills">
+              <button type="button" class="unit-pill active" data-u="cm">cm</button>
+              <button type="button" class="unit-pill" data-u="m">m</button>
+              <button type="button" class="unit-pill" data-u="mm">mm</button>
+            </div>
+          </div>
+
+          <div class="color-row">
+            <div class="color-dots" id="colorDots">
+              <button type="button" class="c-dot active" data-c="#38bdf8" style="background:#38bdf8;" aria-label="Azul"></button>
+              <button type="button" class="c-dot" data-c="#facc15" style="background:#facc15;" aria-label="Amarillo"></button>
+              <button type="button" class="c-dot" data-c="#22c55e" style="background:#22c55e;" aria-label="Verde"></button>
+              <button type="button" class="c-dot" data-c="#f87171" style="background:#f87171;" aria-label="Rojo"></button>
+            </div>
+
+            <button type="button" class="btn-secondary hidden" id="btnClosePoly" style="min-height:42px;background:#065f46;border-color:#10b981;">
+              ✓ Cerrar Área
+            </button>
+          </div>
+
+          <div class="hint-box" id="measureHintText">
+            Toca un número en la foto para ponerle nombre o dictar nota
+          </div>
+
+          <div class="toggle-2">
+            <button type="button" class="btn-secondary" id="btnUndoMeasure">
+              ↩ Deshacer
+            </button>
+            <button type="button" class="btn-secondary btn-danger-soft" id="btnClearMeasures">
+              🗑 Borrar Todo
+            </button>
+          </div>
+
+          <button type="button" class="btn-giant btn-success" id="btnSaveGallery">
+            💾 GUARDAR EN GALERÍA
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- MODAL PARA ETIQUETAR COTA O ÁREA -->
+  <div class="modal-backdrop" id="labelModal">
+    <div class="modal-card">
+      <h3 id="labelModalTitle">Etiqueta de Cota #1</h3>
+      <div class="voice-row">
+        <input type="text" class="text-input-lg" id="labelModalInput" placeholder="Ej. Ancho ventana, Altura tablero..." />
+        <button type="button" class="btn-mic" id="btnMicLabel" title="Dictar por voz">🎙️</button>
+      </div>
+      <div class="toggle-2">
+        <button type="button" class="btn-secondary" id="btnLabelCancel">Cancelar</button>
+        <button type="button" class="btn-giant btn-primary" id="btnLabelSave" style="min-height:50px;">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ===================================================================== */
+    /* ESTADO GLOBAL DE LA APLICACIÓN                                        */
+    /* ===================================================================== */
+    const state = {
+      step: 1, // 1: Cámara | 2: Referencia | 3: Medir
+      levelMode: 'wall', // 'wall' | 'flat'
+      tiltDeg: 0,
+      isLevelOk: false,
+      capturedTiltText: 'N/D',
+
+      img: null,
+      imgW: 0,
+      imgH: 0,
+
+      // Transformación de vista (Zoom y Paneo)
+      view: {
+        scale: 1,
+        offsetX: 0,
+        offsetY: 0,
+        baseScale: 1,
+        baseX: 0,
+        baseY: 0
+      },
+
+      // Calibración
+      calType: 'line', // 'line' | 'rect'
+      calLine: [
+        { x: 0.3, y: 0.5 },
+        { x: 0.7, y: 0.5 }
+      ],
+      // Orden rectángulo: TL, TR, BR, BL (en coordenadas normalizadas 0..1)
+      calRect: [
+        { x: 0.3, y: 0.3 },
+        { x: 0.7, y: 0.3 },
+        { x: 0.7, y: 0.7 },
+        { x: 0.3, y: 0.7 }
+      ],
+      cmPerPx: 0.05,
+      homography: null, // Matriz 3x3 de imagen(px) -> mundo(cm)
+
+      // Mediciones
+      measureTool: 'line', // 'line' | 'area'
+      displayUnit: 'cm',   // 'cm' | 'm' | 'mm'
+      activeColor: '#38bdf8',
+      items: [], // { id, type:'line'|'area', pts:[{x,y}], color, label }
+      draftPoly: [], // Puntos en construcción para área
+
+      // Interacción táctil
+      dragging: null, // { kind: 'calLine'|'calRect'|'itemPt', itemIdx, ptIdx }
+      selectedTarget: null, // Último nodo tocado para ajuste fino 1px
+      editingLabelIdx: null,
+      pinchStart: null,
+      panStart: null
+    };
+
+    const videoEl = document.getElementById('cameraVideo');
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+    const loupeCanvas = document.getElementById('loupeCanvas');
+    const loupeCtx = loupeCanvas.getContext('2d');
+    const viewportEl = document.getElementById('viewport');
+
+    let cameraStream = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    /* ===================================================================== */
+    /* CÁMARA Y ACELERÓMETRO (NIVEL DE BURBUJA)                              */
+    /* ===================================================================== */
+    async function startCamera() {
+      try {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(t => t.stop());
+        }
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          },
+          audio: false
+        });
+        videoEl.srcObject = cameraStream;
+      } catch (err) {
+        showToast('Cámara no disponible: usa "Abrir Foto de Galería"');
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+    }
+
+    function handleDeviceOrientation(e) {
+      if (e.beta === null || e.gamma === null) return;
+      document.getElementById('sensorBanner').classList.add('hidden');
+
+      let dx = 0;
+      let dy = 0;
+      let totalDeg = 0;
+
+      if (state.levelMode === 'wall') {
+        // Teléfono vertical apuntando a pared: beta ~ 90°, gamma ~ 0°
+        const pitchErr = e.beta - 90;
+        const rollErr = e.gamma;
+        totalDeg = Math.hypot(pitchErr, rollErr);
+        dx = Math.max(-45, Math.min(45, rollErr * 2.2));
+        dy = Math.max(-45, Math.min(45, pitchErr * 2.2));
+      } else {
+        // Teléfono horizontal apuntando al suelo/mesa: beta ~ 0°, gamma ~ 0°
+        totalDeg = Math.hypot(e.beta, e.gamma);
+        dx = Math.max(-45, Math.min(45, e.gamma * 2.2));
+        dy = Math.max(-45, Math.min(45, e.beta * 2.2));
+      }
+
+      state.tiltDeg = totalDeg;
+      state.isLevelOk = totalDeg <= 2.5;
+
+      const degEl = document.getElementById('levelDegText');
+      const statusEl = document.getElementById('levelStatusText');
+      const readoutEl = document.getElementById('levelReadout');
+      const ringEl = document.getElementById('bubbleRing');
+      const dotEl = document.getElementById('bubbleDot');
+
+      degEl.textContent = `${totalDeg.toFixed(1)}°`;
+      dotEl.style.transform = `translate(${dx}px, ${dy}px)`;
+
+      if (state.isLevelOk) {
+        readoutEl.classList.add('is-level');
+        ringEl.classList.add('is-level');
+        statusEl.textContent = '¡RECTO!';
+      } else {
+        readoutEl.classList.remove('is-level');
+        ringEl.classList.remove('is-level');
+        statusEl.textContent = 'INCLINADO';
+      }
+    }
+
+    function initOrientationSensor() {
+      if (typeof DeviceOrientationEvent !== 'undefined' &&
+          typeof DeviceOrientationEvent.requestPermission === 'function') {
+        document.getElementById('sensorBanner').classList.remove('hidden');
+      } else if ('ondeviceorientation' in window) {
+        window.addEventListener('deviceorientation', handleDeviceOrientation);
+      }
+    }
+
+    document.getElementById('btnEnableSensor').addEventListener('click', async () => {
+      try {
+        const res = await DeviceOrientationEvent.requestPermission();
+        if (res === 'granted') {
+          window.addEventListener('deviceorientation', handleDeviceOrientation);
+          document.getElementById('sensorBanner').classList.add('hidden');
+          showToast('Nivel activado');
+        }
+      } catch (err) {
+        showToast('No se pudo activar el sensor');
+      }
+    });
+
+    document.getElementById('modeWallBtn').addEventListener('click', () => {
+      state.levelMode = 'wall';
+      document.getElementById('modeWallBtn').classList.add('active');
+      document.getElementById('modeFlatBtn').classList.remove('active');
+    });
+
+    document.getElementById('modeFlatBtn').addEventListener('click', () => {
+      state.levelMode = 'flat';
+      document.getElementById('modeFlatBtn').classList.add('active');
+      document.getElementById('modeWallBtn').classList.remove('active');
+    });
+
+    /* ===================================================================== */
+    /* CAPTURA DE FOTO O IMPORTACIÓN DESDE GALERÍA                           */
+    /* ===================================================================== */
+    function loadCapturedImage(imgObj, tiltLabel) {
+      state.img = imgObj;
+      state.imgW = imgObj.width;
+      state.imgH = imgObj.height;
+      state.capturedTiltText = tiltLabel;
+      state.items = [];
+      state.draftPoly = [];
+      state.selectedTarget = null;
+
+      // Posiciones iniciales de referencia centradas
+      state.calLine = [
+        { x: imgObj.width * 0.28, y: imgObj.height * 0.5 },
+        { x: imgObj.width * 0.72, y: imgObj.height * 0.5 }
+      ];
+      state.calRect = [
+        { x: imgObj.width * 0.3, y: imgObj.height * 0.3 },
+        { x: imgObj.width * 0.7, y: imgObj.height * 0.3 },
+        { x: imgObj.width * 0.7, y: imgObj.height * 0.7 },
+        { x: imgObj.width * 0.3, y: imgObj.height * 0.7 }
+      ];
+
+      stopCamera();
+      document.getElementById('navStep2').disabled = false;
+      document.getElementById('navStep3').disabled = false;
+      goToStep(2);
+      resetZoom();
+    }
+
+    document.getElementById('btnCapture').addEventListener('click', () => {
+      if (!videoEl.videoWidth) {
+        showToast('Esperando cámara...');
+        return;
+      }
+      const off = document.createElement('canvas');
+      off.width = videoEl.videoWidth;
+      off.height = videoEl.videoHeight;
+      off.getContext('2d').drawImage(videoEl, 0, 0);
+      const img = new Image();
+      img.onload = () => {
+        const tiltInfo = `${state.tiltDeg.toFixed(1)}° (${state.isLevelOk ? 'Recto' : 'Inclinado'})`;
+        loadCapturedImage(img, tiltInfo);
+      };
+      img.src = off.toDataURL('image/jpeg', 0.92);
+    });
+
+    document.getElementById('fileFallbackInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          // Limitar a 2048px máx para fluidez en tablets/teléfonos Android
+          const maxDim = 2048;
+          const sc = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const off = document.createElement('canvas');
+          off.width = Math.round(img.width * sc);
+          off.height = Math.round(img.height * sc);
+          off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
+          const clean = new Image();
+          clean.onload = () => loadCapturedImage(clean, 'Foto importada');
+          clean.src = off.toDataURL('image/jpeg', 0.92);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    /* ===================================================================== */
+    /* NAVEGACIÓN ENTRE PASOS                                                */
+    /* ===================================================================== */
+    function goToStep(stepNum) {
+      state.step = stepNum;
+      state.dragging = null;
+      state.draftPoly = [];
+      updateClosePolyBtn();
+
+      ['navStep1', 'navStep2', 'navStep3'].forEach((id, idx) => {
+        const btn = document.getElementById(id);
+        btn.classList.toggle('active', idx + 1 === stepNum);
+        btn.classList.toggle('done', idx + 1 < stepNum && state.img !== null);
+      });
+
+      document.getElementById('panelStep1').classList.toggle('hidden', stepNum !== 1);
+      document.getElementById('panelStep2').classList.toggle('hidden', stepNum !== 2);
+      document.getElementById('panelStep3').classList.toggle('hidden', stepNum !== 3);
+
+      const isCam = stepNum === 1;
+      videoEl.classList.toggle('hidden', !isCam);
+      document.getElementById('levelHud').classList.toggle('hidden', !isCam);
+      canvas.classList.toggle('hidden', isCam);
+      document.getElementById('btnResetZoom').classList.toggle('hidden', isCam);
+      document.getElementById('nudgePad').classList.toggle('hidden', isCam);
+
+      if (isCam) {
+        startCamera();
+      } else {
+        resizeCanvas();
+        if (stepNum === 3) {
+          computeCalibration();
+          updateHeroDisplay();
+        }
+        renderCanvas();
+      }
+    }
+
+    document.getElementById('navStep1').addEventListener('click', () => goToStep(1));
+    document.getElementById('navStep2').addEventListener('click', () => { if (state.img) goToStep(2); });
+    document.getElementById('navStep3').addEventListener('click', () => { if (state.img) goToStep(3); });
+
+    /* ===================================================================== */
+    /* MATEMÁTICA DE CALIBRACIÓN: LINEAL Y HOMOGRAFÍA 2D (PERSPECTIVA)       */
+    /* ===================================================================== */
+    function solveLinearSystem(A, b) {
+      const n = b.length;
+      const M = A.map((row, i) => [...row, b[i]]);
+      for (let col = 0; col < n; col++) {
+        let maxRow = col;
+        for (let r = col + 1; r < n; r++) {
+          if (Math.abs(M[r][col]) > Math.abs(M[maxRow][col])) maxRow = r;
+        }
+        [M[col], M[maxRow]] = [M[maxRow], M[col]];
+        if (Math.abs(M[col][col]) < 1e-12) return null;
+        for (let r = col + 1; r < n; r++) {
+          const factor = M[r][col] / M[col][col];
+          for (let c = col; c <= n; c++) M[r][c] -= factor * M[col][c];
+        }
+      }
+      const x = new Array(n).fill(0);
+      for (let r = n - 1; r >= 0; r--) {
+        let sum = M[r][n];
+        for (let c = r + 1; c < n; c++) sum -= M[r][c] * x[c];
+        x[r] = sum / M[r][r];
+      }
+      return x;
+    }
+
+    // Calcula matriz 3x3 H que proyecta puntos imagen (px) -> plano real (cm)
+    function computeHomography(srcPts, dstPts) {
+      const A = [];
+      const b = [];
+      for (let i = 0; i < 4; i++) {
+        const { x, y } = srcPts[i];
+        const { X, Y } = dstPts[i];
+        A.push([x, y, 1, 0, 0, 0, -X * x, -X * y]);
+        b.push(X);
+        A.push([0, 0, 0, x, y, 1, -Y * x, -Y * y]);
+        b.push(Y);
+      }
+      const h = solveLinearSystem(A, b);
+      if (!h) return null;
+      return [
+        [h[0], h[1], h[2]],
+        [h[3], h[4], h[5]],
+        [h[6], h[7], 1]
+      ];
+    }
+
+    function imageToWorldCm(pt) {
+      if (state.calType === 'rect' && state.homography) {
+        const H = state.homography;
+        const w = H[2][0] * pt.x + H[2][1] * pt.y + H[2][2];
+        if (Math.abs(w) < 1e-9) return { X: pt.x * state.cmPerPx, Y: pt.y * state.cmPerPx };
+        return {
+          X: (H[0][0] * pt.x + H[0][1] * pt.y + H[0][2]) / w,
+          Y: (H[1][0] * pt.x + H[1][1] * pt.y + H[1][2]) / w
+        };
+      }
+      return { X: pt.x * state.cmPerPx, Y: pt.y * state.cmPerPx };
+    }
+
+    function computeCalibration() {
+      if (state.calType === 'line') {
+        const val = parseFloat(document.getElementById('refLenInput').value) || 10;
+        const unit = document.getElementById('refUnitSelect').value;
+        const realCm = unit === 'm' ? val * 100 : unit === 'mm' ? val / 10 : val;
+        const dx = state.calLine[1].x - state.calLine[0].x;
+        const dy = state.calLine[1].y - state.calLine[0].y;
+        const pxDist = Math.max(1, Math.hypot(dx, dy));
+        state.cmPerPx = realCm / pxDist;
+        state.homography = null;
+      } else {
+        const wCm = parseFloat(document.getElementById('refRectWInput').value) || 21.59;
+        const hCm = parseFloat(document.getElementById('refRectHInput').value) || 27.94;
+        const dst = [
+          { X: 0, Y: 0 },
+          { X: wCm, Y: 0 },
+          { X: wCm, Y: hCm },
+          { X: 0, Y: hCm }
+        ];
+        state.homography = computeHomography(state.calRect, dst);
+        const topPx = Math.max(1, Math.hypot(
+          state.calRect[1].x - state.calRect[0].x,
+          state.calRect[1].y - state.calRect[0].y
+        ));
+        state.cmPerPx = wCm / topPx;
+      }
+    }
+
+    function distanceCm(p1, p2) {
+      const w1 = imageToWorldCm(p1);
+      const w2 = imageToWorldCm(p2);
+      return Math.hypot(w2.X - w1.X, w2.Y - w1.Y);
+    }
+
+    function polygonAreaAndPerimCm(pts) {
+      if (pts.length < 3) return { areaCm2: 0, perimCm: 0 };
+      const wPts = pts.map(imageToWorldCm);
+      let area2 = 0;
+      let perim = 0;
+      for (let i = 0; i < wPts.length; i++) {
+        const j = (i + 1) % wPts.length;
+        area2 += wPts[i].X * wPts[j].Y - wPts[j].X * wPts[i].Y;
+        perim += Math.hypot(wPts[j].X - wPts[i].X, wPts[j].Y - wPts[i].Y);
+      }
+      return { areaCm2: Math.abs(area2) / 2, perimCm: perim };
+    }
+
+    function formatLength(cm) {
+      if (state.displayUnit === 'm') return `${(cm / 100).toFixed(2)} m`;
+      if (state.displayUnit === 'mm') return `${Math.round(cm * 10)} mm`;
+      return `${cm.toFixed(1)} cm`;
+    }
+
+    function formatArea(cm2) {
+      if (state.displayUnit === 'm') return `${(cm2 / 10000).toFixed(2)} m²`;
+      if (state.displayUnit === 'mm') return `${Math.round(cm2 * 100)} mm²`;
+      return `${cm2.toFixed(1)} cm²`;
+    }
+
+    /* ===================================================================== */
+    /* CONTROLES DE CALIBRACIÓN Y MEDICIÓN                                   */
+    /* ===================================================================== */
+    document.getElementById('calTypeLineBtn').addEventListener('click', () => {
+      state.calType = 'line';
+      document.getElementById('calTypeLineBtn').classList.add('active');
+      document.getElementById('calTypeRectBtn').classList.remove('active');
+      document.getElementById('calLineInputs').classList.remove('hidden');
+      document.getElementById('calRectInputs').classList.add('hidden');
+      document.getElementById('linePresets').classList.remove('hidden');
+      document.getElementById('rectPresets').classList.add('hidden');
+      document.getElementById('calHintText').textContent = 'Arrastra los 2 puntos amarillos sobre un objeto conocido';
+      state.selectedTarget = { kind: 'calLine', ptIdx: 0 };
+      renderCanvas();
+    });
+
+    document.getElementById('calTypeRectBtn').addEventListener('click', () => {
+      state.calType = 'rect';
+      document.getElementById('calTypeRectBtn').classList.add('active');
+      document.getElementById('calTypeLineBtn').classList.remove('active');
+      document.getElementById('calRectInputs').classList.remove('hidden');
+      document.getElementById('calLineInputs').classList.add('hidden');
+      document.getElementById('rectPresets').classList.remove('hidden');
+      document.getElementById('linePresets').classList.add('hidden');
+      document.getElementById('calHintText').textContent = 'Ajusta las 4 esquinas a un rectángulo para corregir perspectiva';
+      state.selectedTarget = { kind: 'calRect', ptIdx: 0 };
+      renderCanvas();
+    });
+
+    document.querySelectorAll('#linePresets .preset-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('refLenInput').value = btn.dataset.len;
+        document.getElementById('refUnitSelect').value = btn.dataset.unit;
+        showToast(`Referencia: ${btn.dataset.len} ${btn.dataset.unit}`);
+      });
+    });
+
+    document.querySelectorAll('#rectPresets .preset-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('refRectWInput').value = btn.dataset.w;
+        document.getElementById('refRectHInput').value = btn.dataset.h;
+        showToast(`Rectángulo: ${btn.dataset.w} × ${btn.dataset.h} cm`);
+      });
+    });
+
+    document.getElementById('btnConfirmCal').addEventListener('click', () => {
+      computeCalibration();
+      goToStep(3);
+      showToast('Calibrado listo. Toca la foto para medir');
+    });
+
+    document.getElementById('toolLineBtn').addEventListener('click', () => {
+      state.measureTool = 'line';
+      state.draftPoly = [];
+      updateClosePolyBtn();
+      document.getElementById('toolLineBtn').classList.add('active');
+      document.getElementById('toolAreaBtn').classList.remove('active');
+      document.getElementById('measureHintText').textContent = 'Toca y arrastra para trazar cota, o toca el número para nombrarla';
+      renderCanvas();
+    });
+
+    document.getElementById('toolAreaBtn').addEventListener('click', () => {
+      state.measureTool = 'area';
+      state.draftPoly = [];
+      updateClosePolyBtn();
+      document.getElementById('toolAreaBtn').classList.add('active');
+      document.getElementById('toolLineBtn').classList.remove('active');
+      document.getElementById('measureHintText').textContent = 'Toca cada esquina del área (mínimo 3) y pulsa "Cerrar Área"';
+      renderCanvas();
+    });
+
+    document.querySelectorAll('#displayUnitPills .unit-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#displayUnitPills .unit-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.displayUnit = btn.dataset.u;
+        updateHeroDisplay();
+        renderCanvas();
+      });
+    });
+
+    document.querySelectorAll('#colorDots .c-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        document.querySelectorAll('#colorDots .c-dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        state.activeColor = dot.dataset.c;
+      });
+    });
+
+    function updateClosePolyBtn() {
+      const btn = document.getElementById('btnClosePoly');
+      btn.classList.toggle('hidden', state.measureTool !== 'area' || state.draftPoly.length < 3);
+    }
+
+    document.getElementById('btnClosePoly').addEventListener('click', () => {
+      if (state.draftPoly.length < 3) return;
+      state.items.push({
+        id: Date.now(),
+        type: 'area',
+        pts: [...state.draftPoly],
+        color: state.activeColor,
+        label: ''
+      });
+      state.selectedTarget = { kind: 'itemPt', itemIdx: state.items.length - 1, ptIdx: 0 };
+      state.draftPoly = [];
+      updateClosePolyBtn();
+      updateHeroDisplay();
+      renderCanvas();
+      showToast('Área agregada. Toca su etiqueta para nombrarla');
+    });
+
+    document.getElementById('btnUndoMeasure').addEventListener('click', () => {
+      if (state.draftPoly.length > 0) {
+        state.draftPoly.pop();
+        updateClosePolyBtn();
+      } else if (state.items.length > 0) {
+        state.items.pop();
+        state.selectedTarget = null;
+      }
+      updateHeroDisplay();
+      renderCanvas();
+    });
+
+    document.getElementById('btnClearMeasures').addEventListener('click', () => {
+      state.items = [];
+      state.draftPoly = [];
+      state.selectedTarget = null;
+      updateClosePolyBtn();
+      updateHeroDisplay();
+      renderCanvas();
+      showToast('Medidas borradas');
+    });
+
+    function updateHeroDisplay() {
+      const valEl = document.getElementById('heroValueText');
+      const subEl = document.getElementById('heroSubText');
+
+      if (state.draftPoly.length >= 3) {
+        const { areaCm2, perimCm } = polygonAreaAndPerimCm(state.draftPoly);
+        valEl.textContent = formatArea(areaCm2);
+        subEl.textContent = `Perímetro: ${formatLength(perimCm)}`;
+        return;
+      }
+
+      if (state.items.length === 0) {
+        valEl.textContent = state.measureTool === 'area' ? '0.0 cm²' : '0.0 cm';
+        subEl.textContent = 'Toca en la foto para medir';
+        return;
+      }
+
+      const last = state.items[state.items.length - 1];
+      if (last.type === 'line') {
+        const d = distanceCm(last.pts[0], last.pts[1]);
+        valEl.textContent = formatLength(d);
+        subEl.textContent = last.label ? `#${state.items.length}: ${last.label}` : `Cota #${state.items.length} (última)`;
+      } else {
+        const { areaCm2, perimCm } = polygonAreaAndPerimCm(last.pts);
+        valEl.textContent = formatArea(areaCm2);
+        subEl.textContent = last.label ? `#${state.items.length}: ${last.label}` : `Perím: ${formatLength(perimCm)}`;
+      }
+    }
+
+    /* ===================================================================== */
+    /* COORDENADAS DE VISTA, ZOOM 2 DEDOS Y CRUCETA 1PX                       */
+    /* ===================================================================== */
+    function resizeCanvas() {
+      const rect = viewportEl.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      if (state.img) {
+        const sx = canvas.width / state.imgW;
+        const sy = canvas.height / state.imgH;
+        state.view.baseScale = Math.min(sx, sy);
+        state.view.baseX = (canvas.width - state.imgW * state.view.baseScale) / 2;
+        state.view.baseY = (canvas.height - state.imgH * state.view.baseScale) / 2;
+      }
+      renderCanvas();
+    }
+
+    window.addEventListener('resize', () => {
+      if (state.step !== 1) resizeCanvas();
+    });
+
+    function resetZoom() {
+      state.view.scale = 1;
+      state.view.offsetX = 0;
+      state.view.offsetY = 0;
+      document.getElementById('zoomLabel').textContent = '1.0x';
+      renderCanvas();
+    }
+
+    document.getElementById('btnResetZoom').addEventListener('click', resetZoom);
+
+    function imgToScreen(pt) {
+      const s = state.view.baseScale * state.view.scale;
+      return {
+        x: state.view.baseX + state.view.offsetX + pt.x * s,
+        y: state.view.baseY + state.view.offsetY + pt.y * s
+      };
+    }
+
+    function screenToImg(sx, sy) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = canvas.width / rect.width;
+      const cx = (sx - rect.left) * dpr;
+      const cy = (sy - rect.top) * dpr;
+      const s = state.view.baseScale * state.view.scale;
+      return {
+        x: Math.max(0, Math.min(state.imgW, (cx - state.view.baseX - state.view.offsetX) / s)),
+        y: Math.max(0, Math.min(state.imgH, (cy - state.view.baseY - state.view.offsetY) / s)),
+        canvasX: cx,
+        canvasY: cy
+      };
+    }
+
+    // Cruceta de ajuste fino (1 px)
+    document.querySelectorAll('.nudge-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dx = Number(btn.dataset.dx);
+        const dy = Number(btn.dataset.dy);
+        const t = state.selectedTarget;
+        if (!t) {
+          showToast('Toca primero un punto para ajustarlo');
+          return;
+        }
+        let pt = null;
+        if (t.kind === 'calLine') pt = state.calLine[t.ptIdx];
+        else if (t.kind === 'calRect') pt = state.calRect[t.ptIdx];
+        else if (t.kind === 'itemPt' && state.items[t.itemIdx]) pt = state.items[t.itemIdx].pts[t.ptIdx];
+
+        if (pt) {
+          pt.x = Math.max(0, Math.min(state.imgW, pt.x + dx));
+          pt.y = Math.max(0, Math.min(state.imgH, pt.y + dy));
+          if (state.step === 3) {
+            computeCalibration();
+            updateHeroDisplay();
+          }
+          renderCanvas();
+        }
+      });
+    });
+
+    /* ===================================================================== */
+    /* INTERACCIÓN TÁCTIL SOBRE CANVAS (ARRASTRE, PINCH-ZOOM, ETIQUETAS)     */
+    /* ===================================================================== */
+    function findNearestHandle(canvasX, canvasY) {
+      const hitRadius = 38 * (canvas.width / viewportEl.getBoundingClientRect().width);
+      let best = null;
+      let bestDist = hitRadius;
+
+      const checkList = (pts, kind, itemIdx = -1) => {
+        pts.forEach((p, idx) => {
+          const sp = imgToScreen(p);
+          const d = Math.hypot(sp.x - canvasX, sp.y - canvasY);
+          if (d < bestDist) {
+            bestDist = d;
+            best = { kind, itemIdx, ptIdx: idx };
+          }
+        });
+      };
+
+      if (state.step === 2) {
+        if (state.calType === 'line') checkList(state.calLine, 'calLine');
+        else checkList(state.calRect, 'calRect');
+      } else if (state.step === 3) {
+        state.items.forEach((it, idx) => checkList(it.pts, 'itemPt', idx));
+      }
+      return best;
+    }
+
+    function findClickedBadge(canvasX, canvasY) {
+      if (state.step !== 3) return -1;
+      const hitR = 46 * (canvas.width / viewportEl.getBoundingClientRect().width);
+      for (let i = state.items.length - 1; i >= 0; i--) {
+        const it = state.items[i];
+        let center = { x: 0, y: 0 };
+        if (it.type === 'line') {
+          center = {
+            x: (it.pts[0].x + it.pts[1].x) / 2,
+            y: (it.pts[0].y + it.pts[1].y) / 2
+          };
+        } else {
+          it.pts.forEach(p => { center.x += p.x; center.y += p.y; });
+          center.x /= it.pts.length;
+          center.y /= it.pts.length;
+        }
+        const sp = imgToScreen(center);
+        if (Math.hypot(sp.x - canvasX, sp.y - canvasY) < hitR) return i;
+      }
+      return -1;
+    }
+
+    function updateLoupe(imgPt) {
+      if (!imgPt || !state.img) {
+        loupeCanvas.style.display = 'none';
+        return;
+      }
+      loupeCanvas.style.display = 'block';
+      const w = loupeCanvas.width;
+      const h = loupeCanvas.height;
+      const zoomFactor = 2.8;
+      const srcSize = w / zoomFactor;
+
+      loupeCtx.clearRect(0, 0, w, h);
+      loupeCtx.fillStyle = '#000';
+      loupeCtx.fillRect(0, 0, w, h);
+      loupeCtx.drawImage(
+        state.img,
+        imgPt.x - srcSize / 2,
+        imgPt.y - srcSize / 2,
+        srcSize,
+        srcSize,
+        0, 0, w, h
+      );
+
+      // Mira de precisión en el centro de la lupa
+      loupeCtx.strokeStyle = '#ef4444';
+      loupeCtx.lineWidth = 3;
+      loupeCtx.beginPath();
+      loupeCtx.moveTo(w / 2 - 22, h / 2);
+      loupeCtx.lineTo(w / 2 + 22, h / 2);
+      loupeCtx.moveTo(w / 2, h / 2 - 22);
+      loupeCtx.lineTo(w / 2, h / 2 + 22);
+      loupeCtx.stroke();
+    }
+
+    function onPointerStart(clientX, clientY) {
+      const pos = screenToImg(clientX, clientY);
+      const handle = findNearestHandle(pos.canvasX, pos.canvasY);
+
+      if (handle) {
+        state.dragging = handle;
+        state.selectedTarget = handle;
+        updateLoupe(pos);
+        renderCanvas();
+        return;
+      }
+
+      if (state.step === 3) {
+        const badgeIdx = findClickedBadge(pos.canvasX, pos.canvasY);
+        if (badgeIdx >= 0) {
+          openLabelModal(badgeIdx);
+          return;
+        }
+
+        if (state.measureTool === 'line') {
+          const newItem = {
+            id: Date.now(),
+            type: 'line',
+            pts: [{ x: pos.x, y: pos.y }, { x: pos.x, y: pos.y }],
+            color: state.activeColor,
+            label: ''
+          };
+          state.items.push(newItem);
+          const idx = state.items.length - 1;
+          state.dragging = { kind: 'itemPt', itemIdx: idx, ptIdx: 1 };
+          state.selectedTarget = state.dragging;
+          updateLoupe(pos);
+          updateHeroDisplay();
+          renderCanvas();
+        } else if (state.measureTool === 'area') {
+          state.draftPoly.push({ x: pos.x, y: pos.y });
+          updateClosePolyBtn();
+          updateHeroDisplay();
+          renderCanvas();
+        }
+      }
+    }
+
+    function onPointerMove(clientX, clientY) {
+      if (!state.dragging) return;
+      const pos = screenToImg(clientX, clientY);
+      const d = state.dragging;
+      if (d.kind === 'calLine') {
+        state.calLine[d.ptIdx] = { x: pos.x, y: pos.y };
+      } else if (d.kind === 'calRect') {
+        state.calRect[d.ptIdx] = { x: pos.x, y: pos.y };
+      } else if (d.kind === 'itemPt' && state.items[d.itemIdx]) {
+        state.items[d.itemIdx].pts[d.ptIdx] = { x: pos.x, y: pos.y };
+        updateHeroDisplay();
+      }
+      updateLoupe(pos);
+      renderCanvas();
+    }
+
+    function onPointerEnd() {
+      if (state.dragging) {
+        // Eliminar líneas accidentales de 0px
+        if (state.dragging.kind === 'itemPt') {
+          const it = state.items[state.dragging.itemIdx];
+          if (it && it.type === 'line' && Math.hypot(it.pts[1].x - it.pts[0].x, it.pts[1].y - it.pts[0].y) < 6) {
+            state.items.pop();
+            state.selectedTarget = null;
+            updateHeroDisplay();
+          }
+        }
+        state.dragging = null;
+        loupeCanvas.style.display = 'none';
+        renderCanvas();
+      }
+    }
+
+    // Eventos Touch (incluye Pinch-to-Zoom con 2 dedos)
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (e.touches.length === 2) {
+        state.dragging = null;
+        loupeCanvas.style.display = 'none';
+        const t1 = e.touches[0], t2 = e.touches[1];
+        state.pinchStart = {
+          dist: Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY),
+          scale: state.view.scale,
+          midX: (t1.clientX + t2.clientX) / 2,
+          midY: (t1.clientY + t2.clientY) / 2,
+          offsetX: state.view.offsetX,
+          offsetY: state.view.offsetY
+        };
+      } else if (e.touches.length === 1) {
+        state.pinchStart = null;
+        onPointerStart(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (e.touches.length === 2 && state.pinchStart) {
+        const t1 = e.touches[0], t2 = e.touches[1];
+        const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        const midX = (t1.clientX + t2.clientX) / 2;
+        const midY = (t1.clientY + t2.clientY) / 2;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = canvas.width / rect.width;
+
+        const newScale = Math.max(1, Math.min(5, state.pinchStart.scale * (dist / state.pinchStart.dist)));
+        state.view.scale = newScale;
+        state.view.offsetX = state.pinchStart.offsetX + (midX - state.pinchStart.midX) * dpr;
+        state.view.offsetY = state.pinchStart.offsetY + (midY - state.pinchStart.midY) * dpr;
+        document.getElementById('zoomLabel').textContent = `${newScale.toFixed(1)}x`;
+        renderCanvas();
+      } else if (e.touches.length === 1) {
+        onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      if (e.touches.length < 2) state.pinchStart = null;
+      if (e.touches.length === 0) onPointerEnd();
+    }, { passive: false });
+
+    // Eventos Mouse (para pruebas en PC/tablet con ratón)
+    canvas.addEventListener('mousedown', (e) => onPointerStart(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', () => onPointerEnd());
+
+    /* ===================================================================== */
+    /* MODAL DE ETIQUETA + DICTADO POR VOZ                                   */
+    /* ===================================================================== */
+    const labelModal = document.getElementById('labelModal');
+    const labelModalInput = document.getElementById('labelModalInput');
+
+    function openLabelModal(idx) {
+      const it = state.items[idx];
+      if (!it) return;
+      state.editingLabelIdx = idx;
+      document.getElementById('labelModalTitle').textContent =
+        `${it.type === 'area' ? 'Área' : 'Cota'} #${idx + 1}`;
+      labelModalInput.value = it.label || '';
+      labelModal.classList.add('open');
+      setTimeout(() => labelModalInput.focus(), 80);
+    }
+
+    document.getElementById('btnLabelCancel').addEventListener('click', () => {
+      labelModal.classList.remove('open');
+    });
+
+    document.getElementById('btnLabelSave').addEventListener('click', () => {
+      if (state.editingLabelIdx !== null && state.items[state.editingLabelIdx]) {
+        state.items[state.editingLabelIdx].label = labelModalInput.value.trim();
+        updateHeroDisplay();
+        renderCanvas();
+      }
+      labelModal.classList.remove('open');
+    });
+
+    // Dictado por voz nativo en español
+    (function setupVoice() {
+      const btn = document.getElementById('btnMicLabel');
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        btn.addEventListener('click', () => showToast('Dictado no disponible en este navegador'));
+        return;
+      }
+      btn.addEventListener('click', () => {
+        const rec = new SR();
+        rec.lang = 'es-ES';
+        rec.onstart = () => { btn.classList.add('listening'); showToast('Habla ahora...'); };
+        rec.onresult = (ev) => {
+          const txt = ev.results[0][0].transcript.trim();
+          if (txt) labelModalInput.value = txt;
+        };
+        rec.onend = () => btn.classList.remove('listening');
+        rec.onerror = () => btn.classList.remove('listening');
+        rec.start();
+      });
+    })();
+
+    /* ===================================================================== */
+    /* DIBUJO DEL LIENZO INTERACTIVO                                         */
+    /* ===================================================================== */
+    function drawHandle(c, sx, sy, color, isSelected, tag = '') {
+      c.save();
+      if (isSelected) {
+        c.beginPath();
+        c.arc(sx, sy, 26, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        c.fill();
+      }
+      c.beginPath();
+      c.arc(sx, sy, 15, 0, Math.PI * 2);
+      c.fillStyle = color;
+      c.fill();
+      c.lineWidth = 3.5;
+      c.strokeStyle = '#0f172a';
+      c.stroke();
+
+      if (tag) {
+        c.fillStyle = '#0f172a';
+        c.font = '900 13px sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(tag, sx, sy);
+      }
+      c.restore();
+    }
+
+    function drawPillBadge(c, cx, cy, text, bgColor, textColor = '#0f172a', fontPx = 22) {
+      c.save();
+      c.font = `900 ${fontPx}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      const padX = 14;
+      const boxH = fontPx + 14;
+      const boxW = c.measureText(text).width + padX * 2;
+
+      c.shadowColor = 'rgba(0,0,0,0.65)';
+      c.shadowBlur = 10;
+      c.fillStyle = bgColor;
+      c.beginPath();
+      c.roundRect(cx - boxW / 2, cy - boxH / 2, boxW, boxH, 12);
+      c.fill();
+
+      c.shadowBlur = 0;
+      c.lineWidth = 2.5;
+      c.strokeStyle = '#0f172a';
+      c.stroke();
+
+      c.fillStyle = textColor;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(text, cx, cy + 1);
+      c.restore();
+    }
+
+    function renderCanvas() {
+      if (!state.img) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const s = state.view.baseScale * state.view.scale;
+      const ox = state.view.baseX + state.view.offsetX;
+      const oy = state.view.baseY + state.view.offsetY;
+
+      ctx.drawImage(state.img, ox, oy, state.imgW * s, state.imgH * s);
+
+      // PASO 2: Dibujar referencia de calibración
+      if (state.step === 2) {
+        if (state.calType === 'line') {
+          const p1 = imgToScreen(state.calLine[0]);
+          const p2 = imgToScreen(state.calLine[1]);
+          ctx.save();
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 5;
+          ctx.setLineDash([12, 8]);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+          ctx.restore();
+
+          const sel = state.selectedTarget;
+          drawHandle(ctx, p1.x, p1.y, '#facc15', sel && sel.kind === 'calLine' && sel.ptIdx === 0, 'A');
+          drawHandle(ctx, p2.x, p2.y, '#facc15', sel && sel.kind === 'calLine' && sel.ptIdx === 1, 'B');
+        } else {
+          const pts = state.calRect.map(imgToScreen);
+          ctx.save();
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          const sel = state.selectedTarget;
+          pts.forEach((p, idx) => {
+            drawHandle(ctx, p.x, p.y, '#facc15', sel && sel.kind === 'calRect' && sel.ptIdx === idx, String(idx + 1));
+          });
+        }
+      }
+
+      // PASO 3: Dibujar cotas y áreas
+      if (state.step === 3) {
+        state.items.forEach((it, idx) => {
+          const num = idx + 1;
+          const sel = state.selectedTarget;
+
+          if (it.type === 'line') {
+            const p1 = imgToScreen(it.pts[0]);
+            const p2 = imgToScreen(it.pts[1]);
+            const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+            const perp = angle + Math.PI / 2;
+            const tick = 16;
+
+            ctx.save();
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+
+            ctx.strokeStyle = it.color;
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            // Remates CAD perpendiculares
+            ctx.moveTo(p1.x + Math.cos(perp) * tick, p1.y + Math.sin(perp) * tick);
+            ctx.lineTo(p1.x - Math.cos(perp) * tick, p1.y - Math.sin(perp) * tick);
+            ctx.moveTo(p2.x + Math.cos(perp) * tick, p2.y + Math.sin(perp) * tick);
+            ctx.lineTo(p2.x - Math.cos(perp) * tick, p2.y - Math.sin(perp) * tick);
+            ctx.stroke();
+            ctx.restore();
+
+            drawHandle(ctx, p1.x, p1.y, it.color, sel && sel.kind === 'itemPt' && sel.itemIdx === idx && sel.ptIdx === 0);
+            drawHandle(ctx, p2.x, p2.y, it.color, sel && sel.kind === 'itemPt' && sel.itemIdx === idx && sel.ptIdx === 1);
+
+            const dist = distanceCm(it.pts[0], it.pts[1]);
+            const tag = `#${num} · ${formatLength(dist)}${it.label ? ` (${it.label})` : ''}`;
+            drawPillBadge(ctx, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2 - 26, tag, it.color);
+          } else if (it.type === 'area') {
+            const pts = it.pts.map(imgToScreen);
+            ctx.save();
+            ctx.fillStyle = it.color + '33';
+            ctx.strokeStyle = it.color;
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            let cx = 0, cy = 0;
+            pts.forEach((p, pIdx) => {
+              cx += p.x; cy += p.y;
+              drawHandle(ctx, p.x, p.y, it.color, sel && sel.kind === 'itemPt' && sel.itemIdx === idx && sel.ptIdx === pIdx);
+            });
+            cx /= pts.length;
+            cy /= pts.length;
+
+            const { areaCm2 } = polygonAreaAndPerimCm(it.pts);
+            const tag = `#${num} · ${formatArea(areaCm2)}${it.label ? ` (${it.label})` : ''}`;
+            drawPillBadge(ctx, cx, cy, tag, it.color);
+          }
+        });
+
+        // Polígono en construcción
+        if (state.draftPoly.length > 0) {
+          const pts = state.draftPoly.map(imgToScreen);
+          ctx.save();
+          ctx.strokeStyle = state.activeColor;
+          ctx.lineWidth = 4;
+          ctx.setLineDash([10, 6]);
+          ctx.beginPath();
+          pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.stroke();
+          ctx.restore();
+
+          pts.forEach((p, idx) => drawHandle(ctx, p.x, p.y, state.activeColor, false, String(idx + 1)));
+        }
+      }
+    }
+
+    /* ===================================================================== */
+    /* EXPORTACIÓN EN ALTA RESOLUCIÓN CON BANDA RESUMEN PARA GALERÍA         */
+    /* ===================================================================== */
+    document.getElementById('btnSaveGallery').addEventListener('click', async () => {
+      if (!state.img) return;
+      if (state.items.length === 0) {
+        showToast('Agrega al menos una cota o área antes de guardar');
+        return;
+      }
+
+      const scaleFactor = Math.max(1, state.imgW / 1000);
+      const lineHeight = Math.round(34 * scaleFactor);
+      const pad = Math.round(24 * scaleFactor);
+      const footerH = pad * 2 + lineHeight * (state.items.length + 1.4);
+
+      const out = document.createElement('canvas');
+      out.width = state.imgW;
+      out.height = state.imgH + footerH;
+      const octx = out.getContext('2d');
+
+      // 1. Imagen original
+      octx.drawImage(state.img, 0, 0, state.imgW, state.imgH);
+
+      // 2. Dibujar todas las cotas y áreas a escala real de la foto
+      const summaryLines = [];
+
+      state.items.forEach((it, idx) => {
+        const num = idx + 1;
+        const lw = Math.max(4, Math.round(5 * scaleFactor));
+        const r = Math.max(10, Math.round(13 * scaleFactor));
+        const fontPx = Math.max(20, Math.round(26 * scaleFactor));
+
+        if (it.type === 'line') {
+          const [p1, p2] = it.pts;
+          const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+          const perp = angle + Math.PI / 2;
+          const tick = r * 1.4;
+
+          octx.save();
+          octx.strokeStyle = '#0f172a';
+          octx.lineWidth = lw + 4;
+          octx.beginPath();
+          octx.moveTo(p1.x, p1.y);
+          octx.lineTo(p2.x, p2.y);
+          octx.stroke();
+
+          octx.strokeStyle = it.color;
+          octx.lineWidth = lw;
+          octx.beginPath();
+          octx.moveTo(p1.x, p1.y);
+          octx.lineTo(p2.x, p2.y);
+          octx.moveTo(p1.x + Math.cos(perp) * tick, p1.y + Math.sin(perp) * tick);
+          octx.lineTo(p1.x - Math.cos(perp) * tick, p1.y - Math.sin(perp) * tick);
+          octx.moveTo(p2.x + Math.cos(perp) * tick, p2.y + Math.sin(perp) * tick);
+          octx.lineTo(p2.x - Math.cos(perp) * tick, p2.y - Math.sin(perp) * tick);
+          octx.stroke();
+
+          [p1, p2].forEach(p => {
+            octx.beginPath();
+            octx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            octx.fillStyle = it.color;
+            octx.fill();
+            octx.lineWidth = 3;
+            octx.strokeStyle = '#0f172a';
+            octx.stroke();
+          });
+          octx.restore();
+
+          const valStr = formatLength(distanceCm(p1, p2));
+          drawPillBadge(octx, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2 - r * 2.2, `#${num} · ${valStr}`, it.color, '#0f172a', fontPx);
+          summaryLines.push(`#${num}: ${valStr}${it.label ? ` — ${it.label}` : ''}`);
+        } else {
+          octx.save();
+          octx.fillStyle = it.color + '38';
+          octx.strokeStyle = it.color;
+          octx.lineWidth = lw;
+          octx.beginPath();
+          it.pts.forEach((p, i) => i === 0 ? octx.moveTo(p.x, p.y) : octx.lineTo(p.x, p.y));
+          octx.closePath();
+          octx.fill();
+          octx.stroke();
+
+          let cx = 0, cy = 0;
+          it.pts.forEach(p => {
+            cx += p.x; cy += p.y;
+            octx.beginPath();
+            octx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            octx.fillStyle = it.color;
+            octx.fill();
+          });
+          octx.restore();
+          cx /= it.pts.length;
+          cy /= it.pts.length;
+
+          const { areaCm2, perimCm } = polygonAreaAndPerimCm(it.pts);
+          const areaStr = formatArea(areaCm2);
+          drawPillBadge(octx, cx, cy, `#${num} · ${areaStr}`, it.color, '#0f172a', fontPx);
+          summaryLines.push(`#${num} (Área): ${areaStr} | Perím: ${formatLength(perimCm)}${it.label ? ` — ${it.label}` : ''}`);
+        }
+      });
+
+      // 3. Banda resumen técnica al pie de la fotografía
+      octx.fillStyle = '#0f172a';
+      octx.fillRect(0, state.imgH, state.imgW, footerH);
+
+      const nowStr = new Date().toLocaleString('es-CR', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      octx.fillStyle = '#38bdf8';
+      octx.font = `900 ${Math.round(24 * scaleFactor)}px sans-serif`;
+      octx.textAlign = 'left';
+      octx.textBaseline = 'top';
+      octx.fillText(
+        `FOTOCOTA PRO  •  ${nowStr}  •  Nivel: ${state.capturedTiltText}`,
+        pad,
+        state.imgH + pad
+      );
+
+      octx.fillStyle = '#f8fafc';
+      octx.font = `700 ${Math.round(22 * scaleFactor)}px sans-serif`;
+      summaryLines.forEach((line, i) => {
+        octx.fillText(line, pad, state.imgH + pad + lineHeight * (i + 1.25));
+      });
+
+      // 4. Descarga directa + opción nativa de compartir en Android
+      const filename = `FotoCota_${Date.now()}.jpg`;
+      out.toBlob(async (blob) => {
+        if (!blob) return;
+
+        // Descarga automática a la carpeta Descargas/Galería de Android
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Imagen guardada en Descargas / Galería');
+
+        // Si el navegador soporta compartir archivos, ofrecer envío rápido
+        const file = new File([blob], filename, { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: 'Medición FotoCota'
+            });
+          } catch (e) {}
+        }
+      }, 'image/jpeg', 0.92);
+    });
+
+    // Arrancar cámara y nivel al cargar
+    initOrientationSensor();
+    startCamera();
+  </script>
+</body>
+</html>
